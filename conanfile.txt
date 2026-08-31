@@ -1,0 +1,9 @@
+[requires]
+catch2/3.15.0
+
+[generators]
+CMakeDeps
+CMakeToolchain
+
+[layout]
+cmake_layout
