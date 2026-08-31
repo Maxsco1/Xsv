@@ -2,6 +2,7 @@
 * A C++ compiler with C++ 23 implemented
 * Conan 2
 * CMake version 3.30 or above
+* [Catch2](https://github.com/catchorg/Catch2)
 
 ### Setup
 #### Release library for use in other projects (WIP)
