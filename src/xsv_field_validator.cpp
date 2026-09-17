@@ -3,12 +3,33 @@
 #include <numeric>
 #include <iostream>
 
+bool is_all_quotes(const std::string& field) {
+  for (auto& ch : field) {
+    if (ch != '"') {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 std::expected<std::size_t, Xsv::ValidationError> handle_nested_quote(const std::string& field_substring, std::size_t line_no) {
   std::size_t quotes_left = 0;
   std::size_t quotes_right = 0;
   bool increment_left = true;
   std::string nested_quote_str;
   std::size_t* current_quote_count = &quotes_left;
+
+  if (is_all_quotes(field_substring)) {
+    if (field_substring.size() % 2 != 0) {
+      return std::unexpected(Xsv::ValidationError(
+        Xsv::ValidationErrorType::QuoteEscapeInvalid,
+        "I expect an even number of quotes in an all-quotes string",
+        std::make_pair(line_no, 0)));
+    }
+
+    return field_substring.size();
+  }
 
   for (std::size_t i = 0; i < field_substring.size(); i++) {
     char current = field_substring[i];
@@ -54,6 +75,10 @@ std::expected<std::size_t, Xsv::ValidationError> handle_nested_quote(const std::
 namespace Xsv {
 std::expected<void, ValidationError>
 FieldValidator::validateField(const std::string &field, std::size_t line_no) {
+  if (field.empty()) {
+    return {};
+  }
+
   char first_character = field[0];
   char last_character = field[field.size() - 1];
   std::optional<std::size_t> invalid_quoting_error_column;
@@ -78,7 +103,7 @@ FieldValidator::validateField(const std::string &field, std::size_t line_no) {
   }
 
   bool is_quoted = (first_character == last_character) && first_character == '"';
-  auto field_without_surrounding_quotes = field.substr(1, field.size() - 2);
+  auto field_without_surrounding_quotes = is_quoted ? field.substr(1, field.size() - 2) : field;
 
   for (unsigned i = 0; i < field_without_surrounding_quotes.size(); i++) {
     char current = field_without_surrounding_quotes[i];
