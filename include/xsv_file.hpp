@@ -21,6 +21,8 @@ public:
   std::expected<std::vector<std::vector<std::string>>, XsvError<FileErrorType>>
   getColumns() const;
 
+  friend bool operator==(const XsvFile& file1, const XsvFile& file2);
+
 private:
   std::filesystem::path m_path_to_xsv_file;
   std::size_t m_row_count;

@@ -52,4 +52,8 @@ XsvFile::getColumns() const {
 
   return columns;
 }
+
+bool operator==(const XsvFile& file1, const XsvFile& file2) {
+  return file1.m_path_to_xsv_file == file2.m_path_to_xsv_file && file1.m_row_count == file2.m_row_count && file1.m_column_count == file2.m_column_count;
+}
 } // namespace Xsv
