@@ -1,31 +1,51 @@
+# Xsv
+A C++ library to read *-separated values files.
+
 ### Requirements
 * A C++ compiler with C++ 23 implemented
-* Conan 2
 * CMake version 3.30 or above
-* [Catch2](https://github.com/catchorg/Catch2)
+* Only for the tests: Conan 2, which fetches [Catch2](https://github.com/catchorg/Catch2)
 
-### Setup
-#### Release library for use in other projects (WIP)
-This setup variant will omit the tests by default and builds the library in debug or release mode.
+Run all commands from the root directory (Xsv).
 
-
-#### Manual build for modification, extension or testing
-First, navigate to the root directory (Xsv) and select or create a conan profile by running:
+### Install
 ```bash
-conan profile detect --force
+cmake --preset release
+cmake --build --preset release
+cmake --install build/release --prefix ~/.local
 ```
 
-Then install the sole dependency (Catch2):
-```bash
-conan install . --output-folder=build/x --build=missing -s build_type=x
+Without `--prefix`, the library is installed system-wide (`/usr/local` on Linux), which usually requires `sudo`.
+
+### Use in another CMake project
+```cmake
+find_package(Xsv 0.0.1 REQUIRED)
+target_link_libraries(my_app PRIVATE Xsv::Xsv)
 ```
 
-where x is a build type, either `Release` or `Debug`. 
+```cpp
+#include <xsv_parser.hpp>
 
-Finally, configure and build with CMake:
-```bash
-cmake -S . -B build/x -DCMAKE_TOOLCHAIN_FILE=build/x/conan_toolchain.cmake -DCMAKE_BUILD_TYPE=x
-cmake --build build/x --config x
+auto result = Xsv::XsvParser("data.csv", ',').parse();
 ```
 
-where x is a build type, either `Release` or `Debug`. 
+If CMake can't find Xsv, pass the prefix you installed to: `-DCMAKE_PREFIX_PATH=$HOME/.local`.
+
+### Develop
+Once, to fetch Catch2 and configure:
+```bash
+conan profile detect --exist-ok
+conan install . --output-folder=build/conan --build=missing -s build_type=Debug
+cmake --preset dev
+```
+
+Build:
+```bash
+cmake --build --preset dev
+```
+
+Test (doesn't rebuild, so build first):
+```bash
+ctest --preset dev
+ctest --preset dev -R "quote"   # only tests whose name matches
+```
