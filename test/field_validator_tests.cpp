@@ -43,13 +43,26 @@ TEST_CASE("Unclosed quoted strings fail", "[validate_field]") {
 }
 
 TEST_CASE("Incorrectly escaped quotes fail", "[validate_field]") {
-  ValidationError expectedError = ValidationError(
+  auto expectedError = ValidationError(
       ValidationErrorType::QuoteEscapeInvalid,
-      "Invalid quote escaping. I expect an equal number of double quotes around f",
-      std::make_pair(0, 4));
-  
-  std::expected<void, ValidationError> actualError = FieldValidator::validateField("\"cde\"f\"\"\"", 0);
-  REQUIRE(actualError.error() == expectedError);
+      "Quotes within a quoted field must be escaped by doubling them.");
+
+  std::vector<std::string> inputs = {
+      "\"\"\"",
+      "\"a\"b\"",
+      "\"a\"b\"c\"",
+      "\"abc\"\"",
+      "\"cde\"f\"\"\"",
+      "\"cde\"\"\"\"\"f\"\"\"\"\"\"",
+      "\"cde\"\"\"\\n\"\"\"\"",
+      "\"bc\"\"\"d\"\"\"\""};
+
+  for (auto &input : inputs) {
+    CAPTURE(input);
+    auto result = FieldValidator::validateField(input, 0);
+    REQUIRE(!result.has_value());
+    REQUIRE(result.error() == expectedError);
+  }
 }
 
 TEST_CASE("Closed quoted strings work", "[validate_field]") {
@@ -60,7 +73,11 @@ TEST_CASE("Closed quoted strings work", "[validate_field]") {
       "\"cde\"\"f\"\"\"",
       "\"Hello\r\nWorld!\"",
       std::format("\"I{}love{}XSV!\"", separator, separator),
-      "\"cde\"\"\"\"\"f\"\"\"\"\"\""};
+      "\"cde\"\"\"\"f\"\"\"\"\"",
+      "\"\"\"\"",
+      "\"5\"\" pipe\"",
+      "\"a\"\"-b\"",
+      "\"\"\"a\""};
 
   for (auto &input : inputs) {
     REQUIRE(FieldValidator::validateField(input, 0).has_value());

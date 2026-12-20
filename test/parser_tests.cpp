@@ -97,7 +97,7 @@ TEST_CASE("Parsing inputs I spent a lot of time trying to defend against work.",
                                                     {"\"cde\"\"f\"\"\""},
                                                     {"\"cde\"\"\\r\\n\"\"\""},
                                                     {"\"cde\"\"\\n\"\"\""},
-                                                    {"\"cde\"\"\"\\n\"\"\"\""},
+                                                    {"\"cde\"\"\"\"\\n\"\"\"\"\""},
                                                     {"\"\"\"\"\"\""},
                                                     {"abcde"}});
 
@@ -111,7 +111,7 @@ TEST_CASE("Splitting works as expected", "[Parser]") {
       XsvParser(TEST_SAMPLE_DIR + "should_work_2.xsv", '-').parse();
   auto expectedXsvFile = XsvFile(TEST_SAMPLE_DIR + "should_work_2.xsv",
                                  {{"a", "b", "c"},
-                                  {"a", "\"bc\"\"\"d\"\"\"\"", "c"},
+                                  {"a", "\"bc\"\"\"\"d\"\"\"\"\"", "c"},
                                   {"m", "\"n-\"", "o"},
                                   {"p", "q", "\"-r-\""}});
 
