@@ -6,7 +6,7 @@
 
 namespace Xsv {
 XsvFile::XsvFile(std::filesystem::path path_to_xsv_file,
-                 std::vector<std::vector<std::string>> rows) {
+                 std::vector<XsvRecord> rows) {
   m_path_to_xsv_file = std::move(path_to_xsv_file);
   m_row_count = rows.size();
   m_column_count = m_row_count > 0 ? rows.at(0).size() : 0;
